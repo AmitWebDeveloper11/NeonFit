@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonFit -  Fitness Tracker</title>
+    <link rel="icon" type="image/x-icon" href="image/favicon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-purple': '#a855f7',
+                        'neon-teal': '#06b6d4',
+                        'neon-pink': '#ec4899',
+                        'dark-bg': '#0f172a',
+                        'dark-card': '#1e293b'
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #a855f7, 0 0 10px #a855f7, 0 0 15px #a855f7' },
+                            '100%': { boxShadow: '0 0 10px #a855f7, 0 0 20px #a855f7, 0 0 30px #a855f7' }
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 5px currentColor' },
+                            '50%': { boxShadow: '0 0 20px currentColor' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-dark-bg border-b border-neon-purple/20 py-4 px-6">
+        <div class="container mx-auto flex justify-between items-center header-content">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-r from-neon-purple to-neon-teal rounded-full flex items-center justify-center neon-glow">
+                    <i class="fas fa-dumbbell text-white text-lg"></i>
+                </div>
+                <h1 class="text-2xl font-bold gradient-text">Neon<span class="text-white">Fit</span></h1>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="text-sm text-gray-400">
+                    <span id="current-date"></span>
+                </div>
+                <button id="settings-btn" class="p-2 rounded-full bg-dark-card hover:bg-neon-purple/20 transition-colors">
+                    <i class="fas fa-cog text-neon-teal"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 dashboard-grid">
+            <!-- Steps Card -->
+            <div class="dashboard-card p-6 rounded-xl neon-border">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-neon-purple/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-walking text-neon-purple text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-400 text-sm">STEPS</h3>
+                            <p class="text-2xl font-bold text-white" id="steps-count">0</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-green-400" id="steps-trend">
+                            <i class="fas fa-arrow-up"></i> 0%
+                        </div>
+                        <div class="text-xs text-gray-400">Today</div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-400 mb-2">
+                        <span>Progress</span>
+                        <span id="steps-percentage">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-neon-purple to-neon-pink h-2 rounded-full" 
+                             style="width: 0%" id="steps-progress-bar"></div>
+                    </div>
+                </div>
+                <button class="mt-4 w-full bg-neon-purple/20 hover:bg-neon-purple/40 text-white py-2 rounded-lg" onclick="openModal('steps')">Add Steps</button>
+            </div>
+
+            <!-- Calories Card -->
+            <div class="dashboard-card p-6 rounded-xl neon-border">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-neon-teal/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-fire text-neon-teal text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-400 text-sm">CALORIES</h3>
+                            <p class="text-2xl font-bold text-white" id="calories-count">0</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-green-400" id="calories-trend">
+                            <i class="fas fa-arrow-up"></i> 0%
+                        </div>
+                        <div class="text-xs text-gray-400">Today</div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-400 mb-2">
+                        <span>Progress</span>
+                        <span id="calories-percentage">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-neon-teal to-neon-purple h-2 rounded-full" 
+                             style="width: 0%" id="calories-progress-bar"></div>
+                    </div>
+                </div>
+                <button class="mt-4 w-full bg-neon-teal/20 hover:bg-neon-teal/40 text-white py-2 rounded-lg" onclick="openModal('calories')">Add Calories</button>
+            </div>
+
+            <!-- Active Minutes Card -->
+            <div class="dashboard-card p-6 rounded-xl neon-border">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-neon-pink/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-clock text-neon-pink text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-400 text-sm">ACTIVE MIN</h3>
+                            <p class="text-2xl font-bold text-white" id="minutes-count">0</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-green-400" id="minutes-trend">
+                            <i class="fas fa-arrow-up"></i> 0%
+                        </div>
+                        <div class="text-xs text-gray-400">Today</div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-400 mb-2">
+                        <span>Progress</span>
+                        <span id="minutes-percentage">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-neon-pink to-neon-teal h-2 rounded-full" 
+                             style="width: 0%" id="minutes-progress-bar"></div>
+                    </div>
+                </div>
+                <button class="mt-4 w-full bg-neon-pink/20 hover:bg-neon-pink/40 text-white py-2 rounded-lg" onclick="openModal('minutes')">Add Minutes</button>
+            </div>
+        </div>
+
+        <!-- Workout Plans Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <i class="fas fa-dumbbell text-neon-purple mr-3"></i>
+                    Workout Plans
+                </h2>
+                <button id="add-plan-btn" class="text-neon-teal hover:text-neon-purple transition-colors">
+                    <i class="fas fa-plus mr-2"></i> New Plan
+                </button>
+            </div>
+
+            <div id="plans-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Plans will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                <i class="fas fa-history text-neon-teal mr-3"></i>
+                Recent Activities
+            </h2>
+            <div class="dashboard-card p-6 rounded-xl neon-border">
+                <div id="activity-list" class="space-y-4">
+                    <!-- Activities will be dynamically added here -->
+                </div>
+                <button class="mt-4 w-full bg-neon-purple/20 hover:bg-neon-purple/40 text-white py-2 rounded-lg" onclick="openModal('activity')">Add Activity</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center">
+        <div class="modal-content dashboard-card p-6 rounded-xl neon-border w-full max-w-md">
+            <h2 id="modal-title" class="text-xl font-bold gradient-text mb-4"></h2>
+            <div id="modal-content"></div>
+            <div class="flex justify-end space-x-2 mt-4">
+                <button id="modal-cancel" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">Cancel</button>
+                <button id="modal-save" class="px-4 py-2 bg-neon-purple hover:bg-neon-purple/80 rounded-lg">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative bg-dark-bg border-t border-neon-purple/20 pt-12 pb-6">
+        <div class="footer-wave">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" class="shape-fill"></path>
+                <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" class="shape-fill"></path>
+                <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" class="shape-fill"></path>
+            </svg>
+        </div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-r from-neon-purple to-neon-teal rounded-full flex items-center justify-center">
+                            <i class="fas fa-dumbbell text-white text-sm"></i>
+                        </div>
+                        <h3 class="text-xl font-bold gradient-text">NeonFit</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Track your fitness journey with style. Achieve your goals with our neon-powered tracker.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-neon-purple hover:text-neon-teal transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-neon-purple hover:text-neon-teal transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-neon-purple hover:text-neon-teal transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-neon-purple hover:text-neon-teal transition-colors">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-neon-teal">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Dashboard</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Workout Plans</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Progress Tracking</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Nutrition Guide</a></li>
+                    </ul>
+                </div>
+
+                <!-- Features -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-neon-pink">Features</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Step Counter</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Calorie Tracker</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Workout Plans</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-neon-purple transition-colors text-sm">Activity History</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-neon-purple">Contact</h4>
+                    <div class="space-y-2 text-sm text-gray-400">
+                        <p><i class="fas fa-envelope text-neon-teal mr-2"></i> support@neonfit.com</p>
+                        <p><i class="fas fa-phone text-neon-teal mr-2"></i> +1 (555) 123-4567</p>
+                        <p><i class="fas fa-map-marker-alt text-neon-teal mr-2"></i> Fitness Street 123</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="border-t border-gray-700 pt-6">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                        © 2025 NeonFit. Designed by Amit Pandey. All rights reserved.
+                    </p>
+                    <div class="flex space-x-6 text-sm text-gray-400">
+                        <a href="#" class="hover:text-neon-purple transition-colors">Privacy Policy</a>
+                        <a href="#" class="hover:text-neon-purple transition-colors">Terms of Service</a>
+                        <a href="#" class="hover:text-neon-purple transition-colors">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data storage
+        let fitnessData = {
+            steps: { value: 0, goal: 10000, history: [] },
+            calories: { value: 0, goal: 3600, history: [] },
+            activeMinutes: { value: 0, goal: 50, history: [] },
+            activities: [],
+            plans: [
+                {
+                    id: 'cardio',
+                    name: 'Cardio Blast',
+                    icon: 'fa-running',
+                    color: 'neon-purple',
+                    status: 'ACTIVE',
+                    progress: 60,
+                    duration: '5 days left',
+                    description: '30 minutes of intense cardio workout'
+                },
+                {
+                    id: 'strength',
+                    name: 'Strength Training',
+                    icon: 'fa-dumbbell',
+                    color: 'neon-teal',
+                    status: 'UPCOMING',
+                    progress: 0,
+                    duration: 'Starts tomorrow',
+                    description: 'Build muscle with weight training'
+                },
+                {
+                    id: 'yoga',
+                    name: 'Yoga Flow',
+                    icon: 'fa-spa',
+                    color: 'neon-pink',
+                    status: 'COMPLETED',
+                    progress: 100,
+                    duration: 'Completed',
+                    description: 'Flexibility and mindfulness practice'
+                }
+            ]
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+
+            // Load saved data
+            loadFitnessData();
+
+            // Setup event listeners
+            setupEventListeners();
+
+            // Start live updates
+            startLiveUpdates();
+        });
+
+        function loadFitnessData() {
+            const savedData = localStorage.getItem('neonfitData');
+            if (savedData) {
+                fitnessData = JSON.parse(savedData);
+            } else {
+                // Initialize with default values
+                fitnessData.steps.value = 7892;
+                fitnessData.calories.value = 2340;
+                fitnessData.activeMinutes.value = 45;
+                fitnessData.activities = [
+                    { type: 'Morning Walk', icon: 'fa-walking', color: 'neon-purple', value: '5,234 steps', calories: 250, time: '8:30 AM', duration: '45 min' },
+                    { type: 'Cycling', icon: 'fa-bicycle', color: 'neon-teal', value: '18.5 km', calories: 480, time: '12:00 PM', duration: '1h 15min' },
+                    { type: 'Weight Training', icon: 'fa-dumbbell', color: 'neon-pink', value: '25 sets', calories: 320, time: '6:00 PM', duration: '50 min' }
+                ];
+                saveData();
+            }
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('neonfitData', JSON.stringify(fitnessData));
+        }
+
+        function updateUI() {
+            // Steps
+            const stepsPercentage = Math.min(100, (fitnessData.steps.value / fitnessData.steps.goal) * 100);
+            document.getElementById('steps-count').textContent = fitnessData.steps.value.toLocaleString();
+            document.getElementById('steps-percentage').textContent = `${Math.round(stepsPercentage)}%`;
+            document.getElementById('steps-progress-bar').style.width = `${stepsPercentage}%`;
+            document.getElementById('steps-trend').innerHTML = `<i class="fas fa-arrow-up"></i> ${calculateTrend(fitnessData.steps.history)}%`;
+
+            // Calories
+            const caloriesPercentage = Math.min(100, (fitnessData.calories.value / fitnessData.calories.goal) * 100);
+            document.getElementById('calories-count').textContent = fitnessData.calories.value.toLocaleString();
+            document.getElementById('calories-percentage').textContent = `${Math.round(caloriesPercentage)}%`;
+            document.getElementById('calories-progress-bar').style.width = `${caloriesPercentage}%`;
+            document.getElementById('calories-trend').innerHTML = `<i class="fas fa-arrow-up"></i> ${calculateTrend(fitnessData.calories.history)}%`;
+
+            // Active Minutes
+            const minutesPercentage = Math.min(100, (fitnessData.activeMinutes.value / fitnessData.activeMinutes.goal) * 100);
+            document.getElementById('minutes-count').textContent = Math.round(fitnessData.activeMinutes.value);
+            document.getElementById('minutes-percentage').textContent = `${Math.round(minutesPercentage)}%`;
+            document.getElementById('minutes-progress-bar').style.width = `${minutesPercentage}%`;
+            document.getElementById('minutes-trend').innerHTML = `<i class="fas fa-arrow-up"></i> ${calculateTrend(fitnessData.activeMinutes.history)}%`;
+
+            // Workout Plans
+            const plansList = document.getElementById('plans-list');
+            plansList.innerHTML = fitnessData.plans.map(plan => `
+                <div class="dashboard-card p-6 rounded-xl neon-border group cursor-pointer">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-10 h-10 bg-${plan.color}/20 rounded-full flex items-center justify-center group-hover:bg-${plan.color} transition-colors">
+                            <i class="fas ${plan.icon} text-${plan.color} group-hover:text-white"></i>
+                        </div>
+                        <span class="px-3 py-1 bg-${plan.color}/20 text-${plan.color} text-xs rounded-full">${plan.status}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">${plan.name}</h3>
+                    <p class="text-gray-400 text-sm mb-4">${plan.description}</p>
+                    <div class="flex items-center justify-between text-xs text-gray-400">
+                        <span>Progress: ${plan.progress}%</span>
+                        <span>${plan.duration}</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                        <div class="bg-${plan.color} h-2 rounded-full" style="width: ${plan.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Recent Activities
+            const activityList = document.getElementById('activity-list');
+            activityList.innerHTML = fitnessData.activities.map(activity => `
+                <div class="flex items-center justify-between p-3 bg-dark-card/50 rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-8 h-8 bg-${activity.color}/20 rounded-full flex items-center justify-center">
+                            <i class="fas ${activity.icon} text-${activity.color}"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white text-sm">${activity.type}</h4>
+                            <p class="text-gray-400 text-xs">${activity.time} • ${activity.duration}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-${activity.color} text-sm font-semibold">${activity.value}</p>
+                        <p class="text-gray-400 text-xs">${activity.calories} cal</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function calculateTrend(history) {
+            if (history.length < 2) return 0;
+            const latest = history[history.length - 1].value;
+            const previous = history[history.length - 2].value;
+            return previous > 0 ? Math.round(((latest - previous) / previous) * 100) : 0;
+        }
+
+        function openModal(type) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            modal.classList.remove('hidden');
+            
+            if (type === 'steps') {
+                modalTitle.textContent = 'Add Steps';
+                modalContent.innerHTML = `
+                    <input type="number" id="steps-input" class="input-field" placeholder="Enter steps" min="0">
+                `;
+            } else if (type === 'calories') {
+                modalTitle.textContent = 'Add Calories';
+                modalContent.innerHTML = `
+                    <input type="number" id="calories-input" class="input-field" placeholder="Enter calories burned" min="0">
+                `;
+            } else if (type === 'minutes') {
+                modalTitle.textContent = 'Add Active Minutes';
+                modalContent.innerHTML = `
+                    <input type="number" id="minutes-input" class="input-field" placeholder="Enter active minutes" min="0" step="0.1">
+                `;
+            } else if (type === 'activity') {
+                modalTitle.textContent = 'Add Activity';
+                modalContent.innerHTML = `
+                    <select id="activity-type" class="input-field mb-2">
+                        <option value="Walking|fa-walking|neon-purple">Walking</option>
+                        <option value="Cycling|fa-bicycle|neon-teal">Cycling</option>
+                        <option value="Weight Training|fa-dumbbell|neon-pink">Weight Training</option>
+                    </select>
+                    <input type="text" id="activity-value" class="input-field mb-2" placeholder="Value (e.g., 5,234 steps, 18.5 km)">
+                    <input type="text" id="activity-duration" class="input-field mb-2" placeholder="Duration (e.g., 45 min)">
+                    <input type="text" id="activity-time" class="input-field mb-2" placeholder="Time (e.g., 8:30 AM)">
+                    <input type="number" id="activity-calories" class="input-field" placeholder="Calories burned" min="0">
+                `;
+            } else if (type === 'plan') {
+                modalTitle.textContent = 'Add Workout Plan';
+                modalContent.innerHTML = `
+                    <input type="text" id="plan-name" class="input-field mb-2" placeholder="Plan name">
+                    <select id="plan-icon" class="input-field mb-2">
+                        <option value="fa-running|neon-purple">Running</option>
+                        <option value="fa-dumbbell|neon-teal">Dumbbell</option>
+                        <option value="fa-spa|neon-pink">Yoga</option>
+                    </select>
+                    <input type="text" id="plan-description" class="input-field mb-2" placeholder="Description">
+                    <input type="number" id="plan-progress" class="input-field mb-2" placeholder="Progress (%)" min="0" max="100">
+                    <input type="text" id="plan-duration" class="input-field mb-2" placeholder="Duration (e.g., 5 days left)">
+                    <select id="plan-status" class="input-field">
+                        <option value="ACTIVE">Active</option>
+                        <option value="UPCOMING">Upcoming</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+                `;
+            }
+
+            document.getElementById('modal-save').onclick = () => saveModalData(type);
+            document.getElementById('modal-cancel').onclick = () => modal.classList.add('hidden');
+        }
+
+        function saveModalData(type) {
+            const modal = document.getElementById('modal');
+            const now = new Date().toISOString();
+            
+            if (type === 'steps') {
+                const value = parseInt(document.getElementById('steps-input').value) || 0;
+                fitnessData.steps.value += value;
+                fitnessData.steps.history.push({ value: fitnessData.steps.value, timestamp: now });
+            } else if (type === 'calories') {
+                const value = parseInt(document.getElementById('calories-input').value) || 0;
+                fitnessData.calories.value += value;
+                fitnessData.calories.history.push({ value: fitnessData.calories.value, timestamp: now });
+            } else if (type === 'minutes') {
+                const value = parseFloat(document.getElementById('minutes-input').value) || 0;
+                fitnessData.activeMinutes.value += value;
+                fitnessData.activeMinutes.history.push({ value: fitnessData.activeMinutes.value, timestamp: now });
+            } else if (type === 'activity') {
+                const [type, icon, color] = document.getElementById('activity-type').value.split('|');
+                const value = document.getElementById('activity-value').value;
+                const duration = document.getElementById('activity-duration').value;
+                const time = document.getElementById('activity-time').value;
+                const calories = parseInt(document.getElementById('activity-calories').value) || 0;
+                if (value && duration && time) {
+                    fitnessData.activities.unshift({ type, icon, color, value, calories, time, duration, timestamp: now });
+                }
+            } else if (type === 'plan') {
+                const name = document.getElementById('plan-name').value;
+                const [icon, color] = document.getElementById('plan-icon').value.split('|');
+                const description = document.getElementById('plan-description').value;
+                const progress = parseInt(document.getElementById('plan-progress').value) || 0;
+                const duration = document.getElementById('plan-duration').value;
+                const status = document.getElementById('plan-status').value;
+                if (name && description && duration) {
+                    fitnessData.plans.push({
+                        id: `plan-${Date.now()}`,
+                        name,
+                        icon,
+                        color,
+                        status,
+                        progress,
+                        duration,
+                        description
+                    });
+                }
+            }
+
+            saveData();
+            updateUI();
+            modal.classList.add('hidden');
+        }
+
+        function setupEventListeners() {
+            // Plan cards click effect
+            document.getElementById('plans-list').addEventListener('click', function(e) {
+                const card = e.target.closest('.dashboard-card');
+                if (card) {
+                    card.classList.toggle('bg-opacity-50');
+                }
+            });
+
+            // Settings button (reset data)
+            document.getElementById('settings-btn').addEventListener('click', function() {
+                if (confirm('Reset all fitness data?')) {
+                    fitnessData = {
+                        steps: { value: 0, goal: 10000, history: [] },
+                        calories: { value: 0, goal: 3600, history: [] },
+                        activeMinutes: { value: 0, goal: 50, history: [] },
+                        activities: [],
+                        plans: []
+                    };
+                    saveData();
+                    updateUI();
+                }
+            });
+
+            // Add new plan button
+            document.getElementById('add-plan-btn').addEventListener('click', function() {
+                openModal('plan');
+            });
+
+            // Card hover effects
+            document.querySelectorAll('.dashboard-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 10px 30px rgba(168, 85, 247, 0.3)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+                });
+            });
+        }
+
+        function startLiveUpdates() {
+            setInterval(() => {
+                const now = new Date().toISOString();
+                // Simulate small increments
+                fitnessData.steps.value += Math.floor(Math.random() * 10);
+                fitnessData.calories.value += Math.floor(Math.random() * 5);
+                fitnessData.activeMinutes.value += Math.random() * 0.1;
+                
+                fitnessData.steps.history.push({ value: fitnessData.steps.value, timestamp: now });
+                fitnessData.calories.history.push({ value: fitnessData.calories.value, timestamp: now });
+                fitnessData.activeMinutes.history.push({ value: fitnessData.activeMinutes.value, timestamp: now });
+
+                saveData();
+                updateUI();
+            }, 5000);
+        }
+
+        // Initial load
+        loadFitnessData();
+    </script>
+</body>
+</html>
